@@ -13,7 +13,7 @@ import androidx.navigation.compose.rememberNavController
 import com.kienvo.fintechbankingapp.ui.cards.CardsScreen
 import com.kienvo.fintechbankingapp.ui.home.HomeScreen
 import com.kienvo.fintechbankingapp.ui.profile.ProfileScreen
-import com.kienvo.fintechbankingapp.ui.transactions.TransactionsScreen
+import com.kienvo.fintechbankingapp.ui.transactions.TransactionsRoute
 
 @Composable
 fun AppNavigation() {
@@ -76,7 +76,7 @@ fun AppNavigation() {
             }
 
             composable(AppDestination.Transactions.route) {
-                TransactionsScreen()
+                TransactionsRoute()
             }
 
             composable(AppDestination.Cards.route) {
