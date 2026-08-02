@@ -58,6 +58,7 @@ kotlin {
             implementation(libs.navigation.compose)
             implementation(libs.compose.materialIconsExtended)
             implementation(libs.kotlinx.coroutinesCore)
+            implementation(libs.kotlinx.datetime)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

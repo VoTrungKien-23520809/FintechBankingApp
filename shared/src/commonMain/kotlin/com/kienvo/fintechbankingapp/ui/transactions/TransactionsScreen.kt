@@ -24,6 +24,7 @@ fun TransactionsScreen(
     uiState: TransactionsUiState,
     onSearchQueryChanged: (String) -> Unit,
     onFilterSelected: (TransactionFilter) -> Unit,
+    transactionFormatter: TransactionFormatter,
     onRetry: () -> Unit
 ) {
     Box(
@@ -105,7 +106,8 @@ fun TransactionsScreen(
                         }
                     ) {  transaction ->
                         TransactionItem(
-                            transaction = transaction
+                            transaction = transaction,
+                            transactionFormatter = transactionFormatter
                         )
                     }
                 }
@@ -146,7 +148,8 @@ private fun TransactionFilters(
 
 @Composable
 private fun TransactionItem(
-    transaction: Transaction
+    transaction: Transaction,
+    transactionFormatter: TransactionFormatter,
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -179,7 +182,8 @@ private fun TransactionItem(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 12.dp)
+                    .padding(horizontal = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
                     text = transaction.title,
@@ -197,28 +201,46 @@ private fun TransactionItem(
                     )
                 }
 
-                if (transaction.status != TransactionStatus.COMPLETED) {
+                Text(
+                    text = transactionFormatter.formatDateTime(
+                        transaction.occurredAt
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = transactionFormatter.formatAmount(transaction),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if(
+                        transaction.type == TransactionType.INCOME
+                    ) {
+                        MaterialTheme.colorScheme.secondary
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    textAlign = TextAlign.End,
+                    maxLines = 1
+                )
+
+                if(transaction.status != TransactionStatus.COMPLETED) {
                     Text(
-                        text = statusLabel(transaction.status),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = statusColor(transaction.status)
+                        text = transactionFormatter.formatStatus(
+                            transaction.status
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = statusColor(transaction.status),
+                        textAlign = TextAlign.End,
+                        maxLines = 1
                     )
                 }
             }
-
-            Text(
-                text = formatAmount(transaction),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = if (
-                    transaction.type == TransactionType.INCOME
-                ) {
-                    MaterialTheme.colorScheme.secondary
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                },
-                textAlign = TextAlign.End
-            )
         }
     }
 }
@@ -283,41 +305,6 @@ private fun EmptyContent() {
     }
 }
 
-private fun formatAmount(
-    transaction: Transaction
-): String {
-    val sign = when (transaction.type) {
-        TransactionType.INCOME -> "+"
-        TransactionType.EXPENSE -> "-"
-    }
-
-    return buildString {
-        append(sign)
-        append(formatThousands(transaction.amount))
-        append(" ₫")
-    }
-}
-
-private fun formatThousands(
-    amount: Long
-): String {
-    return amount
-        .toString()
-        .reversed()
-        .chunked(3)
-        .joinToString(".")
-        .reversed()
-}
-
-private fun statusLabel(
-    status: TransactionStatus
-): String {
-    return when (status) {
-        TransactionStatus.COMPLETED -> "Hoàn tất"
-        TransactionStatus.PENDING -> "Đang xử lý"
-        TransactionStatus.FAILED -> "Thất bại"
-    }
-}
 
 @Composable
 private fun statusColor(
